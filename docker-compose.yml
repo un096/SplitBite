@@ -1,0 +1,63 @@
+# Full stack locally: docker compose up --build
+#   frontend http://localhost:8080   api http://localhost:4000/health
+# Postgres and Redis stay on the compose network (no host ports), so a local install on 5432/6379 doesn't clash.
+# Inspect with: docker compose exec postgres psql -U splitbite   |   docker compose exec redis redis-cli
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: splitbite
+      POSTGRES_PASSWORD: splitbite
+      POSTGRES_DB: splitbite
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U splitbite"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false # LLM_API_KEY etc. Without it, AI features use their fallbacks.
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me}
+      DATABASE_URL: postgres://splitbite:splitbite@postgres:5432/splitbite
+      DATABASE_SSL: "false"
+      REDIS_URL: redis://redis:6379
+      SOCKET_REDIS_ADAPTER: "true"
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+      SEED_DEMO_USERS: "true"
+      MIN_JOIN_WINDOW_SEC: ${MIN_JOIN_WINDOW_SEC:-180}
+      LOCK_QUEUE_POLL_MS: "2000"
+    ports: ["4000:4000"]
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:4000
+    ports: ["8080:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

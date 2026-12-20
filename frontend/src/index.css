@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic surface tokens; light = chalk & ink, dark = hostel at night */
+:root {
+  --bg: #f2f4ef;
+  --surface: #ffffff;
+  --surface-2: #e7ebe3;
+  --text: #1c2533;
+  --muted: #5b6676;
+  --rule: #d4dacf;
+  --paper: #fffdf7;
+  --paper-text: #1c2533;
+  color-scheme: light;
+}
+.dark {
+  --bg: #1a2231;
+  --surface: #222c3d;
+  --surface-2: #2b3749;
+  --text: #e9ede5;
+  --muted: #9aa6b6;
+  --rule: #34425a;
+  --paper: #f7f3e8;
+  --paper-text: #1c2533;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-paper: var(--paper);
+  --color-paper-text: var(--paper-text);
+
+  --color-ink: #1c2533;
+  --color-turmeric: #edb21c;
+  --color-turmeric-deep: #b8860b;
+  --color-leaf: #2e7d5b;
+  --color-chili: #c8412d;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+
+:focus-visible {
+  outline: 2px solid var(--color-turmeric);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Thermal receipt edge for the split breakdown */
+.receipt {
+  background: var(--paper);
+  color: var(--paper-text);
+  --tooth: 10px;
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px) top / var(--tooth) 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) bottom / var(--tooth) 51% repeat-x;
+  mask:
+    radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px) top / var(--tooth) 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) bottom / var(--tooth) 51% repeat-x;
+}
+.receipt-rule { border-top: 1.5px dashed color-mix(in srgb, var(--paper-text) 35%, transparent); }
+
+/* Ticket notch for the join popup */
+.ticket {
+  -webkit-mask: radial-gradient(circle 9px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 9px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+@keyframes slide-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes rise-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.anim-drawer { animation: slide-in-right 220ms cubic-bezier(.2,.8,.2,1); }
+.anim-popup { animation: rise-in 240ms cubic-bezier(.2,.8,.2,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-drawer, .anim-popup { animation: none; }
+  * { transition: none !important; }
+}
